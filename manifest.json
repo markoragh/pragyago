@@ -1,0 +1,22 @@
+{
+  "name": "PragyaGo",
+  "short_name": "PragyaGo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "8653aad8-2a52-487f-9649-303c3677e8ed.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "8653aad8-2a52-487f-9649-303c3677e8ed.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
