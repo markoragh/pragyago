@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PragyaGo</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111">
+<link rel="icon" href="8653aad8-2a52-487f-9649-303c3677e8ed.jpeg">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e9e9e9}header{background:#111;color:#fff;padding:18px;text-align:center;position:relative}header h1,header p{margin:5px}#menuBtn{position:absolute;left:15px;top:18px;width:48px;height:48px;background:#c6f542;border:0;border-radius:12px;font-size:24px}#drawer{position:fixed;left:-340px;top:0;width:80%;max-width:320px;height:100%;background:#222;color:#fff;z-index:9;padding:20px;transition:.3s;overflow:auto}#drawer.open{left:0}.item{padding:16px 5px;border-bottom:1px solid #444;font-size:18px;cursor:pointer}.box{background:#fff;max-width:520px;margin:15px auto;padding:20px;border-radius:15px}select,button,input,textarea{width:100%;padding:15px;margin:8px 0;border-radius:10px;font-size:16px}button{background:#c6f542;border:0;font-weight:bold;cursor:pointer}.red{background:#ff4d4d;color:#fff}.dark{background:#111;color:#fff}.wa{background:#25D366;color:#fff}.driver{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0;text-align:center}.photo{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #c6f542}.star{font-size:32px;color:#ccc;cursor:pointer}.on{color:#f7b731}</style></head>
+<body>
+<div id="splash" style="position:fixed;inset:0;background:#111;color:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center"><img src="8653aad8-2a52-487f-9649-303c3677e8ed.jpeg" style="width:130px;border-radius:28px"><h1>PragyaGo</h1><p style="color:#c6f542">Your ride, your price.</p></div><script>setTimeout(()=>splash.remove(),2000)</script>
+<div id="drawer"><h2 id="drawerName">👤 Guest</h2><p id="drawerPhone"></p>
+<div class="item" onclick="page('City rides')">🛺 City rides</div><div class="item" onclick="page('Trip history')">🕐 Trip history</div><div class="item" onclick="page('Couriers')">📦 Couriers</div><div class="item" onclick="page('Saved places')">🔖 Saved places</div><div class="item" onclick="page('Notifications')">🔔 Notifications</div><div class="item" onclick="page('Safety')">🛡️ Safety</div><div class="item" onclick="page('Settings')">⚙️ Settings</div><div class="item" onclick="page('Support')">💬 Support</div>
+<button onclick="driverMode()">Driver mode / Apply</button><button class="dark" onclick="adminLogin()">🔐 Admin Dashboard</button><button class="red" onclick="logout()">Logout</button><button onclick="toggle()">Close</button></div>
+<header><button id="menuBtn" onclick="toggle()">☰</button><h1>🛺 PragyaGo</h1><p>Passenger mode - Ghana</p></header>
+<div class="box" id="installBox" style="display:none;text-align:center"><img src="8653aad8-2a52-487f-9649-303c3677e8ed.jpeg" style="width:80px;border-radius:18px"><h3>Install PragyaGo on your phone</h3><button onclick="installApp()">📲 Install App</button></div>
+
+<div class="box" id="signup"><h2>📱 Sign up with WhatsApp</h2><label>Your name</label><input id="sname"><label>WhatsApp number</label><input id="sphone" type="tel">
+<button onclick="makeCode()">Get Verification Code</button><div id="verifyBox"></div></div>
+
+<div class="box" id="passenger" style="display:none"><p id="welcome"></p>
+<button onclick="loc()">📍 Use My Live GPS</button><p id="gps">GPS not shared</p>
+<label>Pickup</label><input id="from" list="places" placeholder="Sanso, Obuasi">
+<label>Destination</label><input id="to" list="places" placeholder="KNUST, Kumasi"><datalist id="places"></datalist>
+<label>Offer GH₵10+</label><input id="offer" type="number" min="10" value="10">
+<button onclick="broadcast()">📢 Send Offer to Drivers</button><div id="list"></div><div id="rate"></div></div>
+
+<div class="box" id="driverBox" style="display:none"><h2>🛺 Driver</h2><p id="driverInfo"></p><div id="applyStatus"></div>
+<div id="applyForm"><h3>Apply as Driver</h3><label>Face photo</label><input type="file" accept="image/*" onchange="previewPhoto(event)"><div id="photoPreview"></div>
+<label>Town</label><input id="atown"><label>Plate</label><input id="aplate">
+<select id="aowner"><option>Owner</option><option>Renting</option></select>
+<label>Guarantor name</label><input id="aguarantor"><label>Guarantor phone</label><input id="agphone">
+<button onclick="applyDriver()">Submit Application</button></div>
+<button class="wa" onclick="sendDocs()">💬 Send Documents to 0535459338</button>
+<div class="driver" id="wallet">Wallet</div><p>GH₵3/trip, top-up GH₵30<br>MoMo Telecel <b>0502221712</b></p>
+<button onclick="online()" id="onBtn">Go Online</button><div id="incoming"></div><button onclick="passengerMode()">Back</button></div>
+
+<div class="box" id="adminBox" style="display:none"><h2>🔐 Admin</h2><h3>Driver Applications</h3><div id="appsList"></div>
+<h3>Signups</h3><div id="usersList"></div><h3>Add Credit</h3><input id="creditName"><input id="creditAmt" type="number" value="30"><button onclick="addCredit()">Add</button>
+<h3>Drivers</h3><div id="driversList"></div><h3>Banned</h3><div id="bannedList"></div><h3>Ratings</h3><div id="ratingsList"></div><h3>Offers</h3><div id="offersList"></div><button onclick="passengerMode()">Back</button></div>
+<div class="box" id="info" style="display:none"></div>
+
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBox.style.display="block"});
+async function installApp(){if(!installPrompt)return alert("Use Chrome menu ⋮ > Install app / Add to Home screen");installPrompt.prompt();await installPrompt.userChoice;installBox.style.display="none"}
+firebase.initializeApp({apiKey:"AIzaSyDjiEgsk1uShHs-vmhWsr-rkKrvxyy1z0A",authDomain:"pragyago-d38df.firebaseapp.com",projectId:"pragyago-d38df",storageBucket:"pragyago-d38df.firebasestorage.app",messagingSenderId:"50519082428",appId:"1:50519082428:web:d1e5ef3b186334c29597b9"});
+const db=firebase.firestore(),ADMIN_WA="233535459338";let user=JSON.parse(localStorage.getItem("pragyaUser")||"null"),code="",gpsCoords="",driverPhoto="";
+["Sanso, Obuasi","Obuasi Central","Adum, Kumasi","KNUST, Kumasi","Accra Central"].forEach(a=>places.innerHTML+=`<option value="${a}">`);
+function cleanPhone(p){p=p.replace(/\D/g,"");if(p.startsWith("0"))p="233"+p.slice(1);return p}
+function previewPhoto(e){let f=e.target.files[0],img=new Image();img.onload=()=>{let c=document.createElement("canvas");c.width=c.height=300;let s=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,300,300);driverPhoto=c.toDataURL("image/jpeg",.7);photoPreview.innerHTML=`<img class="photo" src="${driverPhoto}">`};img.src=URL.createObjectURL(f)}
+function makeCode(){if(!sname.value||cleanPhone(sphone.value).length<12)return alert("Enter name and number");code=Math.floor(1000+Math.random()*9000)+"";
+verifyBox.innerHTML=`<div class="driver"><h3>${code}</h3><button class="wa" onclick="window.open('https://wa.me/${ADMIN_WA}?text=${encodeURIComponent('PragyaGo verify '+code)}')">💬 Send to 0535459338</button><button onclick="finishSignup()">✅ Sent</button></div>`}
+async function finishSignup(){user={name:sname.value.trim(),phone:cleanPhone(sphone.value)};localStorage.setItem("pragyaUser",JSON.stringify(user));await db.collection("users").doc(user.phone).set({name:user.name,phone:user.phone,code,time:Date.now()},{merge:true});enterApp()}
+function enterApp(){if(!user)return;signup.style.display="none";passenger.style.display="block";welcome.innerHTML=`👋 <b>${user.name}</b>`;drawerName.innerText="👤 "+user.name;drawerPhone.innerText=user.phone;driverInfo.innerHTML=`<b>${user.name}</b>`;checkApplication()}
+async function checkApplication(){if(!user)return;let d=await db.collection("driverApplications").doc(user.phone).get();if(!d.exists)return applyStatus.innerHTML="<div class='driver'>Not applied</div>";let a=d.data();applyStatus.innerHTML=`<div class="driver">${a.photo?`<img class="photo" src="${a.photo}">`:""}<br><b>${a.status}</b> ${a.plate}</div>`;if(a.status=="approved")applyForm.style.display="none"}
+async function applyDriver(){if(!driverPhoto||!atown.value||!aplate.value||!aguarantor.value||!agphone.value)return alert("Fill all + photo");await db.collection("driverApplications").doc(user.phone).set({name:user.name,phone:user.phone,photo:driverPhoto,town:atown.value,plate:aplate.value.toUpperCase(),owner:aowner.value,guarantor:aguarantor.value,guarantorPhone:agphone.value,status:"pending",time:Date.now()});alert("Sent");checkApplication()}
+function sendDocs(){window.open(`https://wa.me/${ADMIN_WA}?text=${encodeURIComponent('Driver documents '+user.name)}`)}
+function logout(){localStorage.removeItem("pragyaUser");location.reload()}
+function toggle(){drawer.classList.toggle("open")}
+function hideAll(){passenger.style.display=driverBox.style.display=adminBox.style.display=info.style.display=signup.style.display="none"}
+function page(n){toggle();hideAll();passenger.style.display=info.style.display="block";info.innerHTML=`<h2>${n}</h2><p>Coming soon</p>`}
+function driverMode(){toggle();hideAll();driverBox.style.display="block";checkApplication()}
+function passengerMode(){hideAll();passenger.style.display="block"}
+function adminLogin(){if(prompt("Password")!=="pragya2026")return;toggle();hideAll();adminBox.style.display="block";loadAdmin()}
+function loadAdmin(){
+db.collection("driverApplications").orderBy("time","desc").onSnapshot(s=>{appsList.innerHTML="";s.forEach(d=>{let a=d.data();appsList.innerHTML+=`<div class="driver"><img class="photo" src="${a.photo}"><br><b>${a.name}</b> ${a.plate}<br>${a.status}<button onclick="approveDriver('${a.phone}','${a.name}')">Approve</button><button class="red" onclick="rejectDriver('${a.phone}')">Reject</button></div>`})});
+db.collection("users").orderBy("time","desc").onSnapshot(s=>{usersList.innerHTML="";s.forEach(d=>usersList.innerHTML+=`<div class="driver">${d.data().name} ${d.data().phone}</div>`)});
+db.collection("drivers").onSnapshot(s=>{driversList.innerHTML="";s.forEach(d=>{let x=d.data();driversList.innerHTML+=`<div class="driver">${x.name} GH₵${x.balance||0}<button onclick="quickCredit('${x.name}')">+GH₵30</button><button class="red" onclick="banDriver('${x.name}')">Ban</button></div>`})});
+db.collection("banned").onSnapshot(s=>{bannedList.innerHTML="";s.forEach(d=>bannedList.innerHTML+=`<div class="driver">${d.data().name}<button onclick="unban('${d.id}')">Unban</button></div>`)});
+db.collection("ratings").orderBy("time","desc").onSnapshot(s=>{ratingsList.innerHTML="";s.forEach(d=>ratingsList.innerHTML+=`<div class="driver">${d.data().driver} ${"⭐".repeat(d.data().stars)}</div>`)});
+db.collection("offers").orderBy("time","desc").limit(20).onSnapshot(s=>{offersList.innerHTML="";s.forEach(d=>{let o=d.data();offersList.innerHTML+=`<div class="driver">${o.passenger} GH₵${o.price}<br>${o.from} → ${o.to}</div>`})});
+}
+async function approveDriver(p,n){await db.collection("driverApplications").doc(p).update({status:"approved"});await db.collection("drivers").doc(n.toLowerCase()).set({name:n,phone:p,balance:0},{merge:true})}
+async function rejectDriver(p){await db.collection("driverApplications").doc(p).update({status:"rejected"})}
+async function addCredit(){let n=creditName.value.trim();await db.collection("drivers").doc(n.toLowerCase()).set({name:n,balance:firebase.firestore.FieldValue.increment(+creditAmt.value)},{merge:true})}
+async function quickCredit(n){await db.collection("drivers").doc(n.toLowerCase()).set({name:n,balance:firebase.firestore.FieldValue.increment(30)},{merge:true})}
+async function banDriver(n){await db.collection("banned").doc(n.toLowerCase()).set({name:n})}
+async function unban(id){await db.collection("banned").doc(id).delete()}
+async function isBanned(n){return (await db.collection("banned").doc(n.toLowerCase()).get()).exists}
+async function getBalance(n){let r=db.collection("drivers").doc(n.toLowerCase()),d=await r.get();if(!d.exists){await r.set({name:n,balance:0});return 0}return d.data().balance||0}
+async function deduct(n){await db.collection("drivers").doc(n.toLowerCase()).set({balance:firebase.firestore.FieldValue.increment(-3)},{merge:true})}
+function loc(){navigator.geolocation.getCurrentPosition(p=>{gpsCoords=p.coords.latitude+","+p.coords.longitude;gps.innerText="✅ GPS shared"})}
+let myId="",driver="",stars=0;
+function card(d,m){return `<div class="driver"><img class="photo" src="${d.driverPhoto}"><h3>${d.driver}</h3>Plate <b>${d.driverPlate}</b><p>${m}</p><a href="https://wa.me/${d.driverPhone}">WhatsApp driver</a></div>`}
+async function broadcast(){if(!from.value||!to.value||offer.value<10)return alert("Fill, GH₵10+");let doc=await db.collection("offers").add({passenger:user.name,passengerPhone:user.phone,from:from.value,to:to.value,gps:gpsCoords,price:+offer.value,status:"waiting",time:Date.now()});myId=doc.id;list.innerText="Waiting...";
+db.collection("offers").doc(myId).onSnapshot(s=>{let d=s.data();driver=d.driver;if(d.status=="accepted")list.innerHTML=card(d,"Accepted GH₵"+d.price)+`<button onclick="showRate()">Trip Completed</button>`;if(d.status=="counter")list.innerHTML=card(d,"Counter GH₵"+d.counter)+`<button onclick="acceptCounter(${d.counter})">Accept</button>`})}
+async function acceptCounter(p){await db.collection("offers").doc(myId).update({status:"accepted",price:p});await deduct(driver)}
+async function myData(){let a=(await db.collection("driverApplications").doc(user.phone).get()).data();return{driver:user.name,driverPhone:user.phone,driverPhoto:a.photo,driverPlate:a.plate}}
+async function online(){let a=await db.collection("driverApplications").doc(user.phone).get();if(!a.exists||a.data().status!="approved")return incoming.innerText="Wait approval";if(await isBanned(user.name))return incoming.innerText="Banned";
+db.collection("drivers").doc(user.name.toLowerCase()).onSnapshot(s=>wallet.innerText="Wallet GH₵"+(s.data()?.balance||0));
+if(await getBalance(user.name)<3)return incoming.innerText="Top up GH₵30 to 0502221712";onBtn.innerText="🟢 Online";
+db.collection("offers").where("status","==","waiting").onSnapshot(s=>{incoming.innerHTML="";s.forEach(doc=>{let d=doc.data();incoming.innerHTML+=`<div class="driver">${d.passenger} GH₵${d.price}<br>${d.from} → ${d.to}<button onclick="acceptOffer('${doc.id}')">Accept</button><button onclick="counterOffer('${doc.id}',${d.price+5})">Counter</button></div>`})})}
+async function acceptOffer(id){await db.collection("offers").doc(id).update({status:"accepted",...(await myData())});await deduct(user.name)}
+async function counterOffer(id,p){await db.collection("offers").doc(id).update({status:"counter",counter:p,...(await myData())})}
+function showRate(){rate.innerHTML=[1,2,3,4,5].map(i=>`<span class="star" id="s${i}" onclick="setStar(${i})">★</span>`).join("")+`<textarea id="comment"></textarea><button onclick="saveRate()">Submit</button>`}
+function setStar(n){stars=n;for(let i=1;i<=5;i++)document.getElementById("s"+i).className="star"+(i<=n?" on":"")}
+async function saveRate(){await db.collection("ratings").add({driver,stars,comment:comment.value,time:Date.now()});alert("Saved")}
+enterApp();
+</script></body></html>
