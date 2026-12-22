@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PragyaGo Obuasi</title>
+<style>body{font-family:Arial;margin:0;background:#f5f5f5}header{background:#008751;color:#fff;padding:20px;text-align:center}.box{background:#fff;margin:15px;padding:20px;border-radius:15px}select,button,input,textarea{width:100%;padding:15px;margin:8px 0;border-radius:10px;font-size:16px;box-sizing:border-box}button{background:#f7b731;border:0;font-weight:bold}.driver{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0}.star{font-size:32px;cursor:pointer;color:#ccc}.on{color:#f7b731}</style></head>
+<body><header><h1>🛺 PragyaGo</h1><p>Book a pragya in Obuasi</p></header>
+<div class="box"><button onclick="loc()">📍 Use My Live Location</button><p id="gps">Location not shared yet</p>
+<label>Pickup</label><select id="from" onchange="fare()"></select>
+<label>Destination</label><select id="to" onchange="fare()"></select>
+<h3 id="suggest"></h3><label>Your offer (GH₵10 and above)</label>
+<input id="offer" type="number" min="10" value="10">
+<button onclick="find()">Find Drivers & Send Offer</button><div id="list"></div><div id="rate"></div></div>
+<script>
+let myLoc="";
+function loc(){gps.innerText="Getting location...";navigator.geolocation.getCurrentPosition(p=>{myLoc=p.coords.latitude+","+p.coords.longitude;gps.innerHTML=`✅ Location shared<br><a href="https://maps.google.com/?q=${myLoc}" target="_blank">Open in Google Maps</a>`},()=>gps.innerText="❌ Allow location permission")}
+let areas=["Obuasi Central","Sanso","Anyinam","Brahabebome","Tutuka","Gausu","Kunka","Wawasi"];
+areas.forEach((a,i)=>{from.innerHTML+=`<option>${a}</option>`;to.innerHTML+=`<option ${i==1?"selected":""}>${a}</option>`});
+function price(){let d=Math.abs(from.selectedIndex-to.selectedIndex);return d<=1?10:d<=3?15:20}
+function fare(){let p=price();suggest.innerText="Suggested fare: GH₵"+p;offer.value=p}
+let driver="",stars=0;
+function find(){if(from.value==to.value)return alert("Pickup and destination cannot be same");if(offer.value<10)return alert("Minimum offer is GH₵10");
+list.innerHTML=["Kwame M. ⭐4.8","Yaw A. ⭐4.6","Kofi B. ⭐4.9"].map(n=>`<div class="driver"><b>${n}</b><br>${from.value} → ${to.value}<br>Your offer: <b>GH₵${offer.value}</b><button onclick="accept('${n}')">Send Offer to ${n.split(" ")[0]}</button></div>`).join("")}
+function accept(n){driver=n;let counter=+offer.value+5;list.innerHTML=`<div class="driver"><b>${n}</b> countered: <b>GH₵${counter}</b><button onclick="done(${counter})">Accept GH₵${counter}</button><button onclick="done(${offer.value})">Keep My GH₵${offer.value}</button></div>`}
+function done(p){list.innerHTML=`<div class="driver">✅ Trip booked with <b>${driver}</b> for GH₵${p}<button onclick="showRate()">Trip Completed</button></div>`}
+function showRate(){rate.innerHTML=`<h3>Rate ${driver}</h3>`+[1,2,3,4,5].map(i=>`<span class="star" id="s${i}" onclick="setStar(${i})">★</span>`).join("")+`<textarea id="comment" placeholder="Comment: fast, polite, clean pragya..."></textarea><button onclick="saveRate()">Submit Rating</button><div id="reviews"></div>`}
+function setStar(n){stars=n;for(let i=1;i<=5;i++)document.getElementById("s"+i).className="star"+(i<=n?" on":"")}
+function saveRate(){if(!stars)return alert("Tap stars first");reviews.innerHTML=`<div class="driver">${"⭐".repeat(stars)}<br>${comment.value||"Good driver"}</div>`;alert("Rating saved")}
+fare();
+</script></body></html>
