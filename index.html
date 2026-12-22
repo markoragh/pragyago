@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>PragyaGo</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#e9e9e9}header{background:#111;color:#fff;padding:18px;text-align:center;position:relative}header h1,header p{margin:5px}#menuBtn{position:absolute;left:15px;top:18px;width:48px;height:48px;background:#c6f542;border:0;border-radius:12px;font-size:24px}#drawer{position:fixed;left:-340px;top:0;width:80%;max-width:320px;height:100%;background:#222;color:#fff;z-index:9;padding:20px;transition:.3s;overflow:auto}#drawer.open{left:0}.item{padding:16px 5px;border-bottom:1px solid #444;font-size:18px;cursor:pointer}.box{background:#fff;max-width:520px;margin:15px auto;padding:20px;border-radius:15px}select,button,input,textarea{width:100%;padding:15px;margin:8px 0;border-radius:10px;font-size:16px}button{background:#c6f542;border:0;font-weight:bold;cursor:pointer}.red{background:#ff4d4d;color:#fff}.dark{background:#111;color:#fff}.driver{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0}.star{font-size:32px;color:#ccc;cursor:pointer}.on{color:#f7b731}</style></head>
+<body>
+<div id="splash" style="position:fixed;inset:0;background:#111;color:#fff;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center"><h1 style="font-size:42px;margin:0">🛺 PragyaGo</h1><p style="color:#c6f542;font-size:20px">Your ride, your price.</p></div><script>setTimeout(()=>splash.remove(),2500)</script>
+<div id="drawer"><h2>👤 Dennis</h2><p>⭐⭐⭐⭐⭐ 5.0 (5)</p>
+<div class="item" onclick="page('City rides')">🛺 City rides</div><div class="item" onclick="page('Trip history')">🕐 Trip history</div><div class="item" onclick="page('Couriers')">📦 Couriers</div><div class="item" onclick="page('Saved places')">🔖 Saved places</div><div class="item" onclick="page('Notifications')">🔔 Notifications</div><div class="item" onclick="page('Safety')">🛡️ Safety</div><div class="item" onclick="page('Settings')">⚙️ Settings</div><div class="item" onclick="page('Support')">💬 Support</div>
+<button onclick="driverMode()">Driver mode</button><button class="dark" onclick="adminLogin()">🔐 Admin Dashboard</button><button onclick="toggle()">Close</button></div>
+<header><button id="menuBtn" onclick="toggle()">☰</button><h1>🛺 PragyaGo</h1><p id="mode">Passenger mode - Obuasi</p></header>
+
+<div class="box" id="passenger"><label>Your name</label><input id="pname" value="Dennis">
+<button onclick="loc()">📍 Use My Live Location</button><p id="gps">Location not shared yet</p>
+<label>Pickup</label><select id="from" onchange="fare()"></select><label>Destination</label><select id="to" onchange="fare()"></select>
+<h3 id="suggest"></h3><label>Your offer (GH₵10 and above)</label><input id="offer" type="number" min="10" value="10">
+<button onclick="broadcast()">📢 Send Offer to All Drivers</button><div id="list"></div><div id="rate"></div></div>
+
+<div class="box" id="driverBox" style="display:none"><h2>Driver mode</h2><label>Driver name</label><input id="dname" value="Kwame M.">
+<div class="driver" id="wallet">Wallet balance: tap Go Online to check</div>
+<p>Commission: <b>GH₵3 per accepted trip</b><br>Minimum top-up: <b>GH₵30</b><br><br>Send MoMo top-up to:<br><b style="font-size:22px">Telecel 0502221712</b><br>DENNIS AKWABOAH</p>
+<button onclick="navigator.clipboard.writeText('0502221712');alert('Number copied')">📋 Copy Top-up Number</button>
+<button onclick="online()" id="onBtn">Go Online</button><div id="incoming"></div><button onclick="passengerMode()">Back to Passenger mode</button></div>
+
+<div class="box" id="adminBox" style="display:none"><h2>🔐 Admin Dashboard</h2>
+<h3>💰 Add Driver Credit</h3><label>Driver name</label><input id="creditName" placeholder="Example: Kwame M.">
+<label>Amount paid by MoMo (GH₵)</label><input id="creditAmt" type="number" value="30">
+<button onclick="addCredit()">Add Credit</button><h3>👨‍✈️ Drivers and Balances</h3><div id="driversList"></div>
+<h3>🚫 Ban Driver</h3><input id="banName" placeholder="Driver name"><button class="red" onclick="banDriver(banName.value)">🚫 Ban This Driver</button>
+<h3>🚫 Banned Drivers</h3><div id="bannedList"></div><h3>⭐ Ratings and Comments</h3><div id="ratingsList"></div>
+<h3>📢 All Offers</h3><div id="offersList"></div><button onclick="passengerMode()">Back to Passenger mode</button></div>
+<div class="box" id="info" style="display:none"></div>
+
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDjiEgsk1uShHs-vmhWsr-rkKrvxyy1z0A",authDomain:"pragyago-d38df.firebaseapp.com",projectId:"pragyago-d38df",storageBucket:"pragyago-d38df.firebasestorage.app",messagingSenderId:"50519082428",appId:"1:50519082428:web:d1e5ef3b186334c29597b9"});
+const db=firebase.firestore(),COMMISSION=3;
+function toggle(){drawer.classList.toggle("open")}
+function hideAll(){passenger.style.display="none";driverBox.style.display="none";adminBox.style.display="none";info.style.display="none"}
+function page(n){toggle();hideAll();passenger.style.display="block";info.style.display="block";info.innerHTML=`<h2>${n}</h2><p>Coming soon.</p>`}
+function driverMode(){toggle();hideAll();driverBox.style.display="block";mode.innerText="Driver mode - Obuasi"}
+function passengerMode(){hideAll();passenger.style.display="block";mode.innerText="Passenger mode - Obuasi"}
+function adminLogin(){let p=prompt("Enter admin password");if(p!=="pragya2026")return alert("Wrong password");toggle();hideAll();adminBox.style.display="block";mode.innerText="Admin Dashboard";loadAdmin()}
+function loadAdmin(){
+db.collection("drivers").onSnapshot(s=>{driversList.innerHTML="";s.forEach(d=>{let x=d.data();driversList.innerHTML+=`<div class="driver"><b>${x.name}</b><br>Balance: GH₵${x.balance||0} (${Math.floor((x.balance||0)/3)} trips left)<button onclick="quickCredit('${x.name}')">Add GH₵30</button><button class="red" onclick="banDriver('${x.name}')">🚫 Ban</button></div>`});if(s.empty)driversList.innerHTML="<p>No drivers yet</p>"});
+db.collection("banned").onSnapshot(s=>{bannedList.innerHTML="";s.forEach(d=>{bannedList.innerHTML+=`<div class="driver">🚫 <b>${d.data().name}</b><button onclick="unban('${d.id}')">Unban</button></div>`});if(s.empty)bannedList.innerHTML="<p>No banned drivers</p>"});
+db.collection("ratings").orderBy("time","desc").onSnapshot(s=>{ratingsList.innerHTML="";s.forEach(d=>{let r=d.data();ratingsList.innerHTML+=`<div class="driver"><b>${r.driver}</b> ${"⭐".repeat(r.stars)}<br>${r.comment||""}<button class="red" onclick="banDriver('${r.driver}')">🚫 Ban ${r.driver}</button></div>`})});
+db.collection("offers").orderBy("time","desc").limit(20).onSnapshot(s=>{offersList.innerHTML="";s.forEach(d=>{let o=d.data();offersList.innerHTML+=`<div class="driver"><b>${o.passenger}</b> GH₵${o.price}<br>${o.from} → ${o.to}<br>Status: ${o.status} ${o.driver||""}</div>`})});
+}
+async function addCredit(){let name=creditName.value.trim(),amt=+creditAmt.value;if(!name||amt<30)return alert("Driver name and minimum GH₵30");
+await db.collection("drivers").doc(name.toLowerCase()).set({name,balance:firebase.firestore.FieldValue.increment(amt)},{merge:true});alert("GH₵"+amt+" added to "+name)}
+async function quickCredit(name){await db.collection("drivers").doc(name.toLowerCase()).set({name,balance:firebase.firestore.FieldValue.increment(30)},{merge:true});alert("GH₵30 added to "+name)}
+async function banDriver(name){name=(name||"").trim();if(!name)return alert("Type driver name");if(!confirm("Ban "+name+"?"))return;await db.collection("banned").doc(name.toLowerCase()).set({name,time:Date.now()});alert(name+" banned")}
+async function unban(id){await db.collection("banned").doc(id).delete();alert("Driver unbanned")}
+async function isBanned(name){let d=await db.collection("banned").doc(name.trim().toLowerCase()).get();return d.exists}
+async function getBalance(name){let ref=db.collection("drivers").doc(name.trim().toLowerCase()),d=await ref.get();if(!d.exists){await ref.set({name:name.trim(),balance:0});return 0}return d.data().balance||0}
+async function deduct(name){await db.collection("drivers").doc(name.trim().toLowerCase()).set({name:name.trim(),balance:firebase.firestore.FieldValue.increment(-COMMISSION)},{merge:true})}
+function loc(){gps.innerText="Getting location...";navigator.geolocation.getCurrentPosition(p=>{let l=p.coords.latitude+","+p.coords.longitude;gps.innerHTML=`✅ Location shared<br><a href="https://maps.google.com/?q=${l}" target="_blank">Open in Google Maps</a>`},()=>gps.innerText="❌ Allow location permission")}
+let areas=["Obuasi Central","Sanso","Anyinam","Brahabebome","Tutuka","Gausu","Kunka","Wawasi"];
+areas.forEach((a,i)=>{from.innerHTML+=`<option>${a}</option>`;to.innerHTML+=`<option ${i==1?"selected":""}>${a}</option>`});
+function fare(){let d=Math.abs(from.selectedIndex-to.selectedIndex),p=d<=1?10:d<=3?15:20;suggest.innerText="Suggested fare: GH₵"+p;offer.value=p}
+let myId="",driver="",stars=0;
+async function broadcast(){if(from.value==to.value)return alert("Pickup and destination cannot be same");if(offer.value<10)return alert("Minimum offer is GH₵10");
+list.innerHTML="📢 Sending to real drivers...";let doc=await db.collection("offers").add({passenger:pname.value,from:from.value,to:to.value,price:+offer.value,status:"waiting",driver:"",counter:0,time:Date.now()});
+myId=doc.id;list.innerHTML="✅ Offer sent. Waiting for driver...";
+db.collection("offers").doc(myId).onSnapshot(s=>{let d=s.data();if(!d)return;driver=d.driver;
+if(d.status=="accepted"){list.innerHTML=`<div class="driver">✅ ${d.driver} accepted GH₵${d.price}<br>Pay driver cash or MoMo after trip<button onclick="showRate()">Trip Completed</button></div>`}
+if(d.status=="counter"){list.innerHTML=`<div class="driver">💬 ${d.driver} counter GH₵${d.counter}<button onclick="acceptCounter(${d.counter})">Accept GH₵${d.counter}</button></div>`}})}
+async function acceptCounter(p){await db.collection("offers").doc(myId).update({status:"accepted",price:p});await deduct(driver)}
+async function online(){if(await isBanned(dname.value)){incoming.innerHTML="<div class='driver'>🚫 You are banned by admin.</div>";return}
+let bal=await getBalance(dname.value);wallet.innerHTML=`💰 Wallet balance: <b>GH₵${bal}</b> (${Math.floor(bal/3)} trips left)`;
+db.collection("drivers").doc(dname.value.trim().toLowerCase()).onSnapshot(s=>{let b=s.data()?.balance||0;wallet.innerHTML=`💰 Wallet balance: <b>GH₵${b}</b> (${Math.floor(b/3)} trips left)`});
+if(bal<COMMISSION){incoming.innerHTML="<div class='driver'>❌ Balance too low. Send minimum GH₵30 to Telecel 0502221712, DENNIS AKWABOAH, then admin will add credit.</div>";return}
+onBtn.innerText="🟢 Online - Waiting for offers";
+db.collection("offers").where("status","==","waiting").onSnapshot(s=>{incoming.innerHTML="<h3>Live offers:</h3>";
+s.forEach(doc=>{let d=doc.data();incoming.innerHTML+=`<div class="driver"><b>${d.passenger} - GH₵${d.price}</b><br>${d.from} → ${d.to}<button onclick="acceptOffer('${doc.id}')">Accept GH₵${d.price} (-GH₵3)</button><button onclick="counterOffer('${doc.id}',${d.price+5})">Counter GH₵${d.price+5}</button></div>`});
+if(s.empty)incoming.innerHTML+="<p>No offers yet</p>"})}
+async function acceptOffer(id){if(await isBanned(dname.value))return alert("You are banned");if(await getBalance(dname.value)<COMMISSION)return alert("Balance too low, top up GH₵30");
+await db.collection("offers").doc(id).update({status:"accepted",driver:dname.value});await deduct(dname.value);alert("Accepted! GH₵3 commission deducted. Go to passenger")}
+async function counterOffer(id,p){if(await isBanned(dname.value))return alert("You are banned");if(await getBalance(dname.value)<COMMISSION)return alert("Balance too low, top up GH₵30");
+await db.collection("offers").doc(id).update({status:"counter",driver:dname.value,counter:p});alert("Counter sent. GH₵3 will deduct if passenger accepts")}
+function showRate(){rate.innerHTML=`<h3>Rate ${driver}</h3>`+[1,2,3,4,5].map(i=>`<span class="star" id="s${i}" onclick="setStar(${i})">★</span>`).join("")+`<textarea id="comment" placeholder="Comment"></textarea><button onclick="saveRate()">Submit Rating</button>`}
+function setStar(n){stars=n;for(let i=1;i<=5;i++)document.getElementById("s"+i).className="star"+(i<=n?" on":"")}
+async function saveRate(){await db.collection("ratings").add({driver,stars,comment:comment.value,time:Date.now()});alert("Rating saved")}
+fare();
+</script></body></html>
