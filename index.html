@@ -4,71 +4,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PragyaGo</title>
 <style>
-body{font-family:Arial;margin:0;background:#f5f5f5}
-header{background:#008751;color:white;padding:20px;text-align:center}
-.box{background:white;margin:15px;padding:20px;border-radius:15px}
-select,button{width:100%;padding:15px;margin:10px 0;border-radius:10px;font-size:16px}
-button{background:#f7b731;border:none;font-weight:bold}
-.driver{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0}
+body{font-family:Arial;background:#fff8e6;margin:0;padding:20px}
+.box{max-width:500px;margin:auto;background:white;padding:25px;border-radius:20px;box-shadow:0 4px 20px #ddd}
+h1{text-align:center;color:#f5a400}
+select,button{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+button{background:#f5a400;color:white;border:none;font-weight:bold;cursor:pointer}
+.driver{background:#fff3d6;padding:15px;border-radius:12px;margin-top:15px}
 </style>
 </head>
 <body>
-<header><h1>🛺 PragyaGo</h1><p>Ghana's Pragya Booking App</p></header>
-
 <div class="box">
+<h1>🛺 PragyaGo</h1>
+<p style="text-align:center">Fast Pragya rides in Ghana</p>
+
 <label>City</label>
-<select id="city" onchange="loadAreas()">
-<option value="Obuasi">Obuasi - Live ✅</option>
-<option value="Kumasi">Kumasi - Coming Soon</option>
-<option value="Accra">Accra - Coming Soon</option>
-<option value="Tamale">Tamale - Coming Soon</option>
-<option value="Takoradi">Takoradi - Coming Soon</option>
+<select id="city" onchange="changeCity()">
+<option>Obuasi - Live ✅</option>
+<option>Kumasi - Live ✅</option>
+<option disabled>Accra - Coming Soon</option>
+<option disabled>Takoradi - Coming Soon</option>
+<option disabled>Sunyani - Coming Soon</option>
 </select>
 
-<label>Pickup area</label>
-<select id="from"></select>
+<label>Pickup</label>
+<select id="pickup"></select>
 
 <label>Destination</label>
-<select id="to"></select>
+<select id="dest"></select>
 
-<h3>Fare: GH₵10 - 20</h3>
+<p><b>Estimated Fare:</b> GH₵10 - 20</p>
 <button onclick="findDrivers()">Find Drivers</button>
-<div id="drivers"></div>
+<div id="result"></div>
 </div>
 
 <script>
-const areas={
-Obuasi:["Obuasi Central","Sanso","Anyinam","Brahabebome","Tutuka","Gausu","Kunka","Wawasi"],
-Kumasi:["Kejetia","Ayeduase","Tech Junction","Ahodwo","Bantama"],
-Accra:["Circle","Madina","Achimota","Kasoa","Tema"],
-Tamale:["Tamale Central","Lamashegu","Vitting","Sagnarigu"],
-Takoradi:["Market Circle","Effia","Kojokrom","Anaji"]
+const places={
+"Obuasi - Live ✅":["Obuasi Central","Sanso","Anyinam","Brahabebome","Kunka","Tutuka"],
+"Kumasi - Live ✅":["Ayeduase","KNUST","Tech Junction","Kejetia","Adum","Asafo"]
 };
-
-function loadAreas(){
- let city=document.getElementById('city').value;
- let options=areas[city].map(a=>`<option>${a}</option>`).join('');
- document.getElementById('from').innerHTML=options;
- document.getElementById('to').innerHTML=options;
- document.getElementById('to').selectedIndex=1;
- document.getElementById('drivers').innerHTML='';
+function changeCity(){
+let c=document.getElementById("city").value;
+let p=document.getElementById("pickup");
+let d=document.getElementById("dest");
+p.innerHTML=""; d.innerHTML="";
+places[c].forEach(x=>{p.innerHTML+=`<option>${x}</option>`;d.innerHTML+=`<option>${x}</option>`;});
+d.selectedIndex=1;
+document.getElementById("result").innerHTML="";
 }
-
 function findDrivers(){
- let city=document.getElementById('city').value;
- let from=document.getElementById('from').value;
- let to=document.getElementById('to').value;
- if(from===to){alert('Pickup and destination cannot be same');return;}
- if(city!=="Obuasi"){
-   document.getElementById('drivers').innerHTML=
-   `<div class="driver"><b>${city} coming soon 🚀</b><br>Drivers can register soon. Obuasi is live first.</div>`;
-   return;
- }
- document.getElementById('drivers').innerHTML=`
- <div class="driver"><b>Kwame M.</b> ⭐4.8<br>Plate: AS 1234-24<br>${from} → ${to}
- <button onclick="alert('Booking sent to Kwame')">Book Kwame</button></div>`;
+let city=document.getElementById("city").value;
+let pickup=document.getElementById("pickup").value;
+let dest=document.getElementById("dest").value;
+let driver=city.includes("Obuasi")?"Kwame M.":"Yaw D.";
+let plate=city.includes("Obuasi")?"AS 1234-24":"AS 5678-24";
+document.getElementById("result").innerHTML=`
+<div class="driver">
+<h3>${driver} ⭐4.8</h3>
+<p>Plate: ${plate}</p>
+<p>${pickup} → ${dest}</p>
+<button onclick="book('${driver}')">Book ${driver.split(" ")[0]} on WhatsApp</button>
+</div>`;
 }
-loadAreas();
+function book(driver){
+let city=document.getElementById("city").value;
+let pickup=document.getElementById("pickup").value;
+let dest=document.getElementById("dest").value;
+let msg=`Hello PragyaGo, I need a ride.%0ACity: ${city}%0ADriver: ${driver}%0APickup: ${pickup}%0ADestination: ${dest}%0AFare: GH₵10-20`;
+window.open(`https://wa.me/233535439338?text=${msg}`,"_blank");
+}
+changeCity();
 </script>
 </body>
 </html>
