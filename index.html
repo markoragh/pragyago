@@ -4,75 +4,132 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PragyaGo</title>
 <style>
-body{font-family:Arial;background:#fff8e6;margin:0;padding:20px}
-.box{max-width:500px;margin:auto;background:white;padding:25px;border-radius:20px;box-shadow:0 4px 20px #ddd}
-h1{text-align:center;color:#f5a400}
-select,button{width:100%;padding:15px;margin:10px 0;border-radius:12px;border:1px solid #ddd;font-size:16px}
+*{box-sizing:border-box}body{font-family:Arial;background:linear-gradient(135deg,#fff3d6,#ffe0a3);margin:0;padding:20px}
+.box{max-width:520px;margin:auto;background:white;padding:28px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.logo{text-align:center;font-size:52px}h1{text-align:center;color:#e69500;margin:5px}
+.sub{text-align:center;color:#666}label{font-weight:bold}
+select,input,button{width:100%;padding:15px;margin:8px 0 15px;border-radius:14px;border:1px solid #ddd;font-size:16px}
 button{background:#f5a400;color:white;border:none;font-weight:bold;cursor:pointer}
-.driver{background:#fff3d6;padding:15px;border-radius:12px;margin-top:15px}
+.green{background:#25D366}.grey{background:#666}.blue{background:#1a73e8}
+.driver{background:#fff8e6;padding:18px;border-radius:16px;margin-top:15px}
+.fare{background:#eaffea;padding:12px;border-radius:12px;text-align:center;font-weight:bold}
+hr{margin:30px 0;border:1px solid #eee}.hidden{display:none}
 </style>
 </head>
 <body>
 <div class="box">
-<h1>🛺 PragyaGo</h1>
-<p style="text-align:center">Fast Pragya rides in Ghana</p>
+<div class="logo">🛺</div><h1>PragyaGo</h1>
+<p class="sub">Fast, safe Pragya rides in Ghana 🇬🇭</p>
+
+<div id="signup">
+<h2>Sign Up</h2>
+<label>Your Name</label><input id="uname" placeholder="e.g. Ama Serwaa">
+<label>Phone / WhatsApp Number</label><input id="uphone" placeholder="e.g. 024xxxxxxx">
+<label>Your City</label>
+<select id="ucity"><option>Obuasi</option><option>Kumasi</option></select>
+<button class="green" onclick="verify()">Verify on WhatsApp</button>
+<button id="sentBtn" class="hidden" onclick="showApp()">I Have Sent It, Continue</button>
+</div>
+
+<div id="app" class="hidden">
+<p id="welcome"></p><button class="grey" onclick="logout()">Logout</button>
 
 <label>City</label>
 <select id="city" onchange="changeCity()">
-<option>Obuasi - Live ✅</option>
-<option>Kumasi - Live ✅</option>
-<option disabled>Accra - Coming Soon</option>
-<option disabled>Takoradi - Coming Soon</option>
+<option>Obuasi - Live ✅</option><option>Kumasi - Live ✅</option>
+<option disabled>Accra - Coming Soon</option><option disabled>Takoradi - Coming Soon</option>
 <option disabled>Sunyani - Coming Soon</option>
 </select>
-
-<label>Pickup</label>
-<select id="pickup"></select>
-
-<label>Destination</label>
-<select id="dest"></select>
-
-<p><b>Estimated Fare:</b> GH₵10 - 20</p>
-<button onclick="findDrivers()">Find Drivers</button>
+<label>Pickup</label><select id="pickup" onchange="calcFare()"></select>
+<button class="blue" onclick="getLocation()">📍 Use My Live Location</button>
+<p id="locText" style="text-align:center;color:#1a73e8"></p>
+<label>Destination</label><select id="dest" onchange="calcFare()"></select>
+<div class="fare" id="fare"></div>
+<button onclick="findDrivers()">🔍 Find Drivers</button>
 <div id="result"></div>
+
+<hr><h2>🚖 Become a Driver</h2>
+<p>Commission: <b>GH₵3 per completed ride</b></p>
+<input id="dname" placeholder="Your full name">
+<input id="dphone" placeholder="WhatsApp number">
+<input id="dplate" placeholder="Pragya plate number">
+<select id="dcity"><option>Obuasi</option><option>Kumasi</option></select>
+<button class="green" onclick="joinDriver()">Join on WhatsApp</button>
+
+<hr><h2>💰 Driver Commission</h2>
+<input id="rides" type="number" placeholder="Rides today e.g. 10" oninput="calcCommission()">
+<div class="fare" id="commission">You owe PragyaGo: GH₵0</div>
+<button class="green" onclick="payCommission()">Report & Pay on WhatsApp</button>
+<p style="text-align:center">MoMo: <b>0535439338</b></p>
+</div>
 </div>
 
 <script>
+const ADMIN="233535439338",COMMISSION=3;
+let liveLocation="Not shared";
 const places={
-"Obuasi - Live ✅":["Obuasi Central","Sanso","Anyinam","Brahabebome","Kunka","Tutuka"],
-"Kumasi - Live ✅":["Ayeduase","KNUST","Tech Junction","Kejetia","Adum","Asafo"]
+"Obuasi - Live ✅":["Obuasi Central","Sanso","Anyinam","Brahabebome","Kunka","Tutuka","Boete","New Nsuta","Gausu","Mamiriwa","Obuasi Market","AGA Hospital"],
+"Kumasi - Live ✅":["Ayeduase","KNUST","Tech Junction","Kejetia","Adum","Asafo","Ahodwo","Santasi","Krofrom","Suame"]
 };
+let fareAmount=15,user=null;
+function getLocation(){
+locText.innerText="Getting location... allow permission";
+navigator.geolocation.getCurrentPosition(
+pos=>{
+let lat=pos.coords.latitude,lng=pos.coords.longitude;
+liveLocation=`https://maps.google.com/?q=${lat},${lng}`;
+locText.innerHTML=`✅ Location found<br><a href="${liveLocation}" target="_blank">View on Google Maps</a>`;
+},
+()=>{locText.innerText="❌ Location denied. Turn on GPS and allow permission."},
+{enableHighAccuracy:true}
+);
+}
+function verify(){
+if(!uname.value||!uphone.value)return alert("Enter name and phone");
+localStorage.setItem("pragyaUser",JSON.stringify({name:uname.value,phone:uphone.value,city:ucity.value}));
+sentBtn.classList.remove("hidden");
+window.open(`https://wa.me/${ADMIN}?text=Hello PragyaGo, please verify me.%0AName: ${uname.value}%0APhone: ${uphone.value}%0ACity: ${ucity.value}`,"_blank");
+}
+function showApp(){
+user=JSON.parse(localStorage.getItem("pragyaUser"));if(!user)return;
+signup.classList.add("hidden");app.classList.remove("hidden");
+welcome.innerHTML=`👋 Welcome, <b>${user.name}</b> (${user.phone})`;
+city.value=user.city+" - Live ✅";changeCity();
+}
+function logout(){localStorage.removeItem("pragyaUser");location.reload()}
 function changeCity(){
-let c=document.getElementById("city").value;
-let p=document.getElementById("pickup");
-let d=document.getElementById("dest");
-p.innerHTML=""; d.innerHTML="";
-places[c].forEach(x=>{p.innerHTML+=`<option>${x}</option>`;d.innerHTML+=`<option>${x}</option>`;});
-d.selectedIndex=1;
-document.getElementById("result").innerHTML="";
+pickup.innerHTML="";dest.innerHTML="";
+places[city.value].forEach(x=>{pickup.innerHTML+=`<option>${x}</option>`;dest.innerHTML+=`<option>${x}</option>`});
+dest.selectedIndex=1;result.innerHTML="";calcFare();
+}
+function calcFare(){
+let diff=Math.abs(pickup.selectedIndex-dest.selectedIndex);
+fareAmount=diff==0?0:10+(diff*5);
+fare.innerText=diff==0?"⚠️ Choose different places":`Estimated Fare: GH₵${fareAmount} - ${fareAmount+5}`;
 }
 function findDrivers(){
-let city=document.getElementById("city").value;
-let pickup=document.getElementById("pickup").value;
-let dest=document.getElementById("dest").value;
-let driver=city.includes("Obuasi")?"Kwame M.":"Yaw D.";
-let plate=city.includes("Obuasi")?"AS 1234-24":"AS 5678-24";
-document.getElementById("result").innerHTML=`
-<div class="driver">
-<h3>${driver} ⭐4.8</h3>
-<p>Plate: ${plate}</p>
-<p>${pickup} → ${dest}</p>
-<button onclick="book('${driver}')">Book ${driver.split(" ")[0]} on WhatsApp</button>
-</div>`;
+if(pickup.value==dest.value)return alert("Choose different places");
+let o=city.value.includes("Obuasi"),driver=o?"Kwame M.":"Yaw D.",plate=o?"AS 1234-24":"AS 5678-24";
+result.innerHTML=`<div class="driver"><h3>${driver} ⭐4.8</h3><p>Plate: ${plate}</p>
+<p>${pickup.value} → ${dest.value}</p>
+<p>Passenger pays: <b>GH₵${fareAmount}-${fareAmount+5}</b></p>
+<p>PragyaGo commission: <b>GH₵${COMMISSION}</b></p>
+<button class="green" onclick="book('${driver}')">Book on WhatsApp</button></div>`;
 }
 function book(driver){
-let city=document.getElementById("city").value;
-let pickup=document.getElementById("pickup").value;
-let dest=document.getElementById("dest").value;
-let msg=`Hello PragyaGo, I need a ride.%0ACity: ${city}%0ADriver: ${driver}%0APickup: ${pickup}%0ADestination: ${dest}%0AFare: GH₵10-20`;
-window.open(`https://wa.me/233535439338?text=${msg}`,"_blank");
+let msg=`Hello PragyaGo, I need a ride.%0AName: ${user.name}%0APhone: ${user.phone}%0ACity: ${city.value}%0ADriver: ${driver}%0APickup: ${pickup.value}%0ALive Location: ${liveLocation}%0ADestination: ${dest.value}%0AFare: GH₵${fareAmount}-${fareAmount+5}%0ACommission: GH₵${COMMISSION}`;
+window.open(`https://wa.me/${ADMIN}?text=${msg}`,"_blank");
 }
-changeCity();
+function joinDriver(){
+if(!dname.value||!dphone.value||!dplate.value)return alert("Fill all driver details");
+window.open(`https://wa.me/${ADMIN}?text=Hello PragyaGo, I want to become a driver.%0AName: ${dname.value}%0APhone: ${dphone.value}%0APlate: ${dplate.value}%0ACity: ${dcity.value}`,"_blank");
+}
+function calcCommission(){commission.innerText=`You owe PragyaGo: GH₵${(Number(rides.value)||0)*COMMISSION}`}
+function payCommission(){
+let n=Number(rides.value)||0;if(n<1)return alert("Enter rides");
+window.open(`https://wa.me/${ADMIN}?text=Commission report.%0ARides: ${n}%0AI owe: GH₵${n*COMMISSION}`,"_blank");
+}
+showApp();
 </script>
 </body>
 </html>
