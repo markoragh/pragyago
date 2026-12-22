@@ -13,34 +13,62 @@ button{background:#f7b731;border:none;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>🛺 PragyaGo</h1><p>Book a tricycle in Kumasi</p></header>
+<header><h1>🛺 PragyaGo</h1><p>Ghana's Pragya Booking App</p></header>
 
 <div class="box">
-<label>Pickup area</label>
-<select id="from">
-<option>Ayeduase</option><option>Tech Junction</option>
-<option>Kejetia</option><option>Ahodwo</option><option>Bantama</option>
+<label>City</label>
+<select id="city" onchange="loadAreas()">
+<option value="Obuasi">Obuasi - Live ✅</option>
+<option value="Kumasi">Kumasi - Coming Soon</option>
+<option value="Accra">Accra - Coming Soon</option>
+<option value="Tamale">Tamale - Coming Soon</option>
+<option value="Takoradi">Takoradi - Coming Soon</option>
 </select>
+
+<label>Pickup area</label>
+<select id="from"></select>
 
 <label>Destination</label>
-<select id="to">
-<option>Tech Junction</option><option>Ayeduase</option>
-<option>Kejetia</option><option>Ahodwo</option><option>Bantama</option>
-</select>
+<select id="to"></select>
 
-<h3 id="fare">Fare: GH₵15</h3>
+<h3>Fare: GH₵10 - 20</h3>
 <button onclick="findDrivers()">Find Drivers</button>
 <div id="drivers"></div>
 </div>
 
 <script>
-function findDrivers(){
- document.getElementById('drivers').innerHTML = `
- <div class="driver"><b>Kwame M.</b> ⭐4.8<br>Plate: AS 1234-24<br>
- <button onclick="alert('Booking sent to Kwame')">Book Kwame</button></div>
- <div class="driver"><b>Yaw A.</b> ⭐4.6<br>Plate: AS 5678-24<br>
- <button onclick="alert('Booking sent to Yaw')">Book Yaw</button></div>`;
+const areas={
+Obuasi:["Obuasi Central","Sanso","Anyinam","Brahabebome","Tutuka","Gausu","Kunka","Wawasi"],
+Kumasi:["Kejetia","Ayeduase","Tech Junction","Ahodwo","Bantama"],
+Accra:["Circle","Madina","Achimota","Kasoa","Tema"],
+Tamale:["Tamale Central","Lamashegu","Vitting","Sagnarigu"],
+Takoradi:["Market Circle","Effia","Kojokrom","Anaji"]
+};
+
+function loadAreas(){
+ let city=document.getElementById('city').value;
+ let options=areas[city].map(a=>`<option>${a}</option>`).join('');
+ document.getElementById('from').innerHTML=options;
+ document.getElementById('to').innerHTML=options;
+ document.getElementById('to').selectedIndex=1;
+ document.getElementById('drivers').innerHTML='';
 }
+
+function findDrivers(){
+ let city=document.getElementById('city').value;
+ let from=document.getElementById('from').value;
+ let to=document.getElementById('to').value;
+ if(from===to){alert('Pickup and destination cannot be same');return;}
+ if(city!=="Obuasi"){
+   document.getElementById('drivers').innerHTML=
+   `<div class="driver"><b>${city} coming soon 🚀</b><br>Drivers can register soon. Obuasi is live first.</div>`;
+   return;
+ }
+ document.getElementById('drivers').innerHTML=`
+ <div class="driver"><b>Kwame M.</b> ⭐4.8<br>Plate: AS 1234-24<br>${from} → ${to}
+ <button onclick="alert('Booking sent to Kwame')">Book Kwame</button></div>`;
+}
+loadAreas();
 </script>
 </body>
 </html>
