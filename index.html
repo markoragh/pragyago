@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PragyaGo</title>
+<style>
+body{font-family:Arial;margin:0;background:#f5f5f5}
+header{background:#008751;color:white;padding:20px;text-align:center}
+.box{background:white;margin:15px;padding:20px;border-radius:15px}
+select,button{width:100%;padding:15px;margin:10px 0;border-radius:10px;font-size:16px}
+button{background:#f7b731;border:none;font-weight:bold}
+.driver{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<header><h1>🛺 PragyaGo</h1><p>Book a tricycle in Kumasi</p></header>
+
+<div class="box">
+<label>Pickup area</label>
+<select id="from">
+<option>Ayeduase</option><option>Tech Junction</option>
+<option>Kejetia</option><option>Ahodwo</option><option>Bantama</option>
+</select>
+
+<label>Destination</label>
+<select id="to">
+<option>Tech Junction</option><option>Ayeduase</option>
+<option>Kejetia</option><option>Ahodwo</option><option>Bantama</option>
+</select>
+
+<h3 id="fare">Fare: GH₵15</h3>
+<button onclick="findDrivers()">Find Drivers</button>
+<div id="drivers"></div>
+</div>
+
+<script>
+function findDrivers(){
+ document.getElementById('drivers').innerHTML = `
+ <div class="driver"><b>Kwame M.</b> ⭐4.8<br>Plate: AS 1234-24<br>
+ <button onclick="alert('Booking sent to Kwame')">Book Kwame</button></div>
+ <div class="driver"><b>Yaw A.</b> ⭐4.6<br>Plate: AS 5678-24<br>
+ <button onclick="alert('Booking sent to Yaw')">Book Yaw</button></div>`;
+}
+</script>
+</body>
+</html>
